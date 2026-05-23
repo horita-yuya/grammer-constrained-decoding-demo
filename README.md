@@ -86,3 +86,4 @@ z.object({
 ```
 
 **Parsed**: `{"species":"cat","age":5}` (201ms, 15 tokens)
+# grammer-constrained-decoding-demo
