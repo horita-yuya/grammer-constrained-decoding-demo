@@ -3,10 +3,9 @@
   "version": "1.0.0",
   "description": "Grammar-constrained decoding demo (arxiv 2305.13971) using transformers.js in Node.js",
   "type": "module",
-  "main": "src/demo.ts",
+  "main": "src/main.ts",
   "scripts": {
     "demo": "tsx src/demo.ts",
-    "demo:zod": "tsx src/demo-zod.ts",
     "test": "tsx --test src/grammar.test.ts",
     "typecheck": "tsc"
   },
