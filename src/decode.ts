@@ -137,9 +137,8 @@ export async function generateConstrained({
   verbose = false,
 }: GenerateOptions): Promise<GenerateResult> {
   const ctx = await load(modelId);
-  const { tokenizer, model, vocabStrings, vocabSize, specialIds } = ctx;
 
-  const promptIds = buildPromptIds(tokenizer, messages);
+  const promptIds = buildPromptIds(ctx.tokenizer, messages);
   const inputIds = promptIds.slice();
   let grammarState = initialState();
   let output = '';
@@ -153,9 +152,9 @@ export async function generateConstrained({
     // single-token continuation matches the required literal.
     const forced = requiredLiteral(grammar, grammarState);
     if (forced !== null && forced.length > 0) {
-      const forcedIds = tokenizer.encode(forced, { add_special_tokens: false }) as number[];
+      const forcedIds = ctx.tokenizer.encode(forced, { add_special_tokens: false }) as number[];
       for (const tid of forcedIds) {
-        const piece = vocabStrings[tid] ?? '';
+        const piece = ctx.vocabStrings[tid] ?? '';
         const advanced = tryConsume(grammar, grammarState, piece);
         if (advanced === null) break; // BPE edge case → fall through to model
         inputIds.push(tid);
@@ -167,15 +166,15 @@ export async function generateConstrained({
       continue;
     }
 
-    const logits = await forwardLastLogits(model, inputIds);
+    const logits = await forwardLastLogits(ctx.model, inputIds);
 
     let validCount = 0;
-    for (let i = 0; i < vocabSize; i++) {
-      if (specialIds.has(i)) {
+    for (let i = 0; i < ctx.vocabSize; i++) {
+      if (ctx.specialIds.has(i)) {
         logits[i] = -Infinity;
         continue;
       }
-      const s = vocabStrings[i];
+      const s = ctx.vocabStrings[i];
       if (!s) {
         logits[i] = -Infinity;
         continue;
@@ -196,7 +195,7 @@ export async function generateConstrained({
     const { idx: chosen, val } = argmax(logits);
     if (val === -Infinity) break;
 
-    const piece = vocabStrings[chosen] ?? '';
+    const piece = ctx.vocabStrings[chosen] ?? '';
     const advanced = tryConsume(grammar, grammarState, piece);
     if (advanced === null) break;
 
